@@ -7,8 +7,8 @@ import io.jsonwebtoken.security.Keys;
 import org.springframework.stereotype.Service;
 import rest.api.example.auth.exceptions.InvalidJwtTokenException;
 
+import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
-import java.security.Key;
 import java.util.Date;
 import java.util.Map;
 
@@ -17,20 +17,17 @@ public class JWTServiceImpl implements JWTService {
 
     private final Date TWO_HOURS = new Date(System.currentTimeMillis() + (10 * 6000 * 120));
 
-    public static final Key SECRET_KEY =
+    public static final SecretKey SECRET_KEY =
             Keys.hmacShaKeyFor("MI_SUPER_LLAVE_PRIVADA_QWERTY_54321".getBytes(StandardCharsets.UTF_8));
 
 
     @Override
     public String createToken(String subject, Map<String, Object> payload) {
-        Claims claims = Jwts.claims();
-        claims.putAll(payload);
-
         return Jwts.builder()
-                .setClaims(claims)
-                .setSubject(subject)
-                .setIssuedAt(new Date())
-                .setExpiration(TWO_HOURS)
+                .claims(payload)
+                .subject(subject)
+                .issuedAt(new Date())
+                .expiration(TWO_HOURS)
                 .signWith(SECRET_KEY)
                 .compact();
     }
@@ -48,11 +45,11 @@ public class JWTServiceImpl implements JWTService {
 
     @Override
     public Claims getClaims(String authorizationHeader) {
-        return Jwts.parserBuilder()
-                .setSigningKey(SECRET_KEY)
+        return Jwts.parser()
+                .verifyWith(SECRET_KEY)
                 .build()
-                .parseClaimsJws(this.resolveToken(authorizationHeader))
-                .getBody();
+                .parseSignedClaims(this.resolveToken(authorizationHeader))
+                .getPayload();
     }
 
     // remove the Bearer from the token

@@ -1,6 +1,7 @@
 package rest.api.example.security.filters;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import lombok.SneakyThrows;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -10,7 +11,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import rest.api.example.auth.jwt.JWTService;
 import rest.api.example.security.exceptions.ServerErrorException;
 import rest.api.example.user.entities.User;
@@ -33,7 +34,7 @@ public class AuthenticationFilter extends UsernamePasswordAuthenticationFilter {
     public AuthenticationFilter(AuthenticationManager authenticationManager, JWTService jwtService) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
-        setRequiresAuthenticationRequestMatcher(new AntPathRequestMatcher("/api/1.0/auth", HttpMethod.POST.toString()));
+        setRequiresAuthenticationRequestMatcher(PathPatternRequestMatcher.pathPattern(HttpMethod.POST, "/api/1.0/auth"));
     }
 
     @SneakyThrows
@@ -45,7 +46,7 @@ public class AuthenticationFilter extends UsernamePasswordAuthenticationFilter {
 
         try {
             user = new ObjectMapper().readValue(request.getInputStream(), User.class);
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             e.printStackTrace();
             throw new ServerErrorException("An error has occur on the server");
         }
