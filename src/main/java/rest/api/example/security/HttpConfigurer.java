@@ -20,10 +20,14 @@ public class HttpConfigurer extends AbstractHttpConfigurer<HttpConfigurer, HttpS
     }
 
     @Override
-    public void configure(HttpSecurity http) throws Exception {
-        AuthenticationManager authenticationManager = authenticationConfiguration.getAuthenticationManager();
-        AuthenticationFilter filter = new AuthenticationFilter(authenticationManager, jwtService);
-        http.addFilter(filter);
+    public void configure(HttpSecurity http) {
+        try {
+            AuthenticationManager authenticationManager = authenticationConfiguration.getAuthenticationManager();
+            AuthenticationFilter filter = new AuthenticationFilter(authenticationManager, jwtService);
+            http.addFilter(filter);
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to obtain AuthenticationManager", e);
+        }
     }
 
 }

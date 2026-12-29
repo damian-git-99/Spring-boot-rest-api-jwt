@@ -1,6 +1,6 @@
 package rest.api.example.security.filters;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.jsonwebtoken.Claims;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
