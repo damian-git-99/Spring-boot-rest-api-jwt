@@ -33,9 +33,9 @@ public class UserController {
 
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public User getUser(@PathVariable(name = "id") Long id) {
-        return userService
-                .findUserById(id).orElseThrow(() -> new UserNotFoundException("user ot found"));
+    public UserDTO getUser(@PathVariable(name = "id") Long id) {
+        return abstractConverter.toDTO(userService
+                .findUserById(id).orElseThrow(() -> new UserNotFoundException("user ot found")));
     }
 
     @DeleteMapping("/{id}")
@@ -45,9 +45,9 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public User updateUser(@PathVariable(name = "id") Long id,
-                           @RequestBody User user) {
-        return userService.updateUser(id, user);
+    public UserDTO updateUser(@PathVariable(name = "id") Long id,
+                              @RequestBody User user) {
+        return abstractConverter.toDTO(userService.updateUser(id, user));
     }
 
 }
