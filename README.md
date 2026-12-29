@@ -1,7 +1,7 @@
 # Example of a rest api using JWT Spring Security
 
 ##
-This is an example for using [JWT](https://jwt.io/) (JSON Web Token) with Spring Security and Spring Boot 2.7.5. By default, it uses an in-memory H2 database.
+This is an example for using [JWT](https://jwt.io/) (JSON Web Token) with Spring Security and Spring Boot 3.5. By default, it uses an in-memory H2 database.
 
 ## Run project With Docker
 - Install Docker
@@ -11,7 +11,7 @@ This is an example for using [JWT](https://jwt.io/) (JSON Web Token) with Spring
 
 ### Requirements
 ```
-* Java 11
+* Java 17
 * Maven 3
 * H2
 ```

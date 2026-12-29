@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 import rest.api.example.user.entities.User;
 import rest.api.example.user.services.UserService;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.HashMap;
 import java.util.Map;
 

@@ -5,12 +5,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 import rest.api.example.auth.jwt.JWTService;
@@ -21,44 +19,33 @@ import rest.api.example.security.filters.JWTAuthorizationFilter;
 @EnableWebSecurity
 public class SpringSecurityConfig {
 
-    private final UserDetailsService userDetailsService;
     private final JWTService jwtService;
-    private final PasswordEncoder passwordEncoder;
     private final HttpConfigurer httpConfigurer;
 
     @Autowired
-    public SpringSecurityConfig(UserDetailsService userDetailsService
-            , JWTService jwtService
-            , PasswordEncoder passwordEncoder
+    public SpringSecurityConfig(JWTService jwtService
             , HttpConfigurer httpConfigurer) {
-        this.userDetailsService = userDetailsService;
         this.jwtService = jwtService;
-        this.passwordEncoder = passwordEncoder;
         this.httpConfigurer = httpConfigurer;
     }
 
     @Bean
     protected SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http.csrf().disable();
-        http.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS);
-        http.authorizeRequests()
-                .antMatchers(HttpMethod.POST, "/api/1.0/auth").permitAll()
-                .antMatchers(HttpMethod.POST, "/api/1.0/users").permitAll()
-                .antMatchers(HttpMethod.GET, "/api/1.0/users").authenticated()
-                .antMatchers("/api/**").hasRole("USER")
-                .anyRequest().permitAll();
-        http.apply(httpConfigurer);
+        http.csrf(csrf -> csrf.disable());
+        http.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+        http.authorizeHttpRequests(auth -> auth
+                .requestMatchers(HttpMethod.POST, "/api/1.0/auth").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/1.0/users").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/1.0/users").authenticated()
+                .requestMatchers("/api/**").hasRole("USER")
+                .anyRequest().permitAll());
+        http.with(httpConfigurer, configurer -> { });
         http.addFilterBefore(new JWTAuthorizationFilter(jwtService), AuthenticationFilter.class);
         return http.build();
     }
 
     @Bean
-    public AuthenticationManager authManager(HttpSecurity http) throws Exception {
-        return http.getSharedObject(AuthenticationManagerBuilder.class)
-                .userDetailsService(userDetailsService)
-                .passwordEncoder(passwordEncoder)
-                .and()
-                .build();
+    public AuthenticationManager authManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
+        return authenticationConfiguration.getAuthenticationManager();
     }
-
 }
