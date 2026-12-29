@@ -58,7 +58,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
             throw new EmailAlreadyExistsException("the email already exists");
         }
 
-        Role role = roleDao.findRoleByRole("USER")
+        Role role = roleDao.findRoleByRole("ROLE_USER")
                 .orElseThrow(() -> new ServerErrorException("an error occurred on the server"));
 
         if (!user.addRole(role)) {

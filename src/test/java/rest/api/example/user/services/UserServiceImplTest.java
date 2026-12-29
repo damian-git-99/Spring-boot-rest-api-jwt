@@ -44,7 +44,7 @@ class UserServiceImplTest {
     @DisplayName("it should load the user when user exits with that email")
     void shouldLoadUserByUsername() {
         User userData = new User("damian", "damian@gmail.com", "123456");
-        var roles = List.of(new Role("USER"));
+        var roles = List.of(new Role("ROLE_USER"));
         userData.setRoles(roles);
         given(userDao.findUserByEmail("damian@gmail.com")).willReturn(Optional.of(userData));
 
@@ -102,11 +102,11 @@ class UserServiceImplTest {
     @Test
     @DisplayName("should register a user correctly")
     void shouldSignIn() {
-        Role role = new Role("USER");
+        Role role = new Role("ROLE_USER");
         User user = new User("damian", "damian@gmail.com", "123456");
         given(userDao.findUserByEmail("damian@gmail.com")).willReturn(Optional.ofNullable(null));
         given(passwordEncoder.encode("123456")).willReturn("hashedPassword");
-        given(roleDao.findRoleByRole("USER")).willReturn(Optional.of(role));
+        given(roleDao.findRoleByRole("ROLE_USER")).willReturn(Optional.of(role));
         given(userDao.save(user)).willAnswer(invocation -> {
             User user1 = invocation.getArgument(0);
             user1.setId(1L);

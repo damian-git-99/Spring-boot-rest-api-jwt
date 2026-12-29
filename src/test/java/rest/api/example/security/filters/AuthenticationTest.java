@@ -44,7 +44,7 @@ class AuthenticationTest {
     @Test
     @DisplayName("it returns 200 when email and password are correct")
     void successfulAuthentication() throws Exception {
-        var roles = List.of(new Role("USER"));
+        var roles = List.of(new Role("ROLE_USER"));
         User user = new User("damian", "damian@gmail.com", "1234");
         user.setRoles(roles);
         User user1 = new User("", "damian@gmail.com", "1234");
@@ -63,7 +63,7 @@ class AuthenticationTest {
     @Test
     @DisplayName("it should failed when password is not correct")
     void unsuccessfulAuthentication() throws Exception {
-        var roles = List.of(new Role("USER"));
+        var roles = List.of(new Role("ROLE_USER"));
         User user = new User("damian", "damian@gmail.com", "1234");
         user.setRoles(roles);
         User user1 = new User("", "damian@gmail.com", "123456");
